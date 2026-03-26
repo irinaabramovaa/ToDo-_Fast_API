@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FastAPI ToDo</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 FastAPI ToDo</h1>
+
+        <!-- Форма добавления -->
+        <form id="addForm" class="add-form">
+            <input type="text" id="taskInput" placeholder="Новая задача..." required>
+            <button type="submit">Добавить</button>
+        </form>
+
+        <!-- Список задач -->
+        <div id="tasksList">
+            {% for task in tasks %}
+            <div class="task-item {{ 'completed' if task.completed else '' }}" data-id="{{ task.id }}">
+                <input type="checkbox" {{ 'checked' if task.completed else '' }} onchange="toggleTask(this)">
+                <span>{{ task.title }}</span>
+                <button onclick="deleteTask(this)">🗑️</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Добавление задачи
+        document.getElementById('addForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('taskInput').value;
+
+            const response = await fetch('/task/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `title=${encodeURIComponent(title)}`
+            });
+
+            if (response.ok) {
+                location.reload();  // Простой рефреш
+            }
+        }
+
+        // Переключение статуса
+        async function toggleTask(checkbox) {
+            const taskDiv = checkbox.closest('.task-item');
+            const taskId = taskDiv.dataset.id;
+
+            await fetch(`/task/${taskId}/toggle`, {method: 'POST'});
+        }
+
+        // Удаление
+        async function deleteTask(btn) {
+            const taskDiv = btn.closest('.task-item');
+            const taskId = taskDiv.dataset.id;
+
+            await fetch(`/task/${taskId}/delete`, {method: 'POST'});
+            taskDiv.remove();
+        }
+    </script>
+</body>
+</html>

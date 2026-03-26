@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:15-alpine  # Легче!
+    environment:
+      POSTGRES_DB: chatapp
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:password@db:5432/chatapp
+
+volumes:
+  postgres_data:
